@@ -20,7 +20,7 @@ const LAB_VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL("..
 const MODE_LINES = {
   mock: "Demo mode: offline fixtures and five in-process stub servers on loopback. Nothing on this machine is read.",
   hosted: "HOSTED SIMULATION. Every server, tool and finding here is synthetic and the real host is never read. Your workspace is private to this browser tab and held in memory only; it is dropped after a while.",
-  real: "LIVE MODE. This server is reading this machine: processes, listening ports, Docker and the client configs you listed. Read-only, loopback and stdio only, secrets redacted. Not a demo.",
+  real: "LIVE MODE. This server is reading this machine: processes, listening ports, Docker and the client configs you listed. It sends read-only metadata requests to MCP servers it finds on loopback, never calls a tool and never contacts a remote URL; secrets are redacted. Not a demo.",
 };
 
 const safe = (fn, fallback) => { try { return fn(); } catch { return fallback; } };
@@ -152,8 +152,8 @@ export default function App() {
         ) : <Pipeline records={snap.records} diff={snap.diff} theme={theme} />}
       </main>
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
-      {/* Held until health answers, so a hosted or live build never flashes the local demo line first. */}
-      <ModeModal mode={live ? "real" : "mock"} lines={{ mock: hosted ? MODE_LINES.hosted : MODE_LINES.mock, real: MODE_LINES.real }} suppress={!health} storageKey="mcpd-mode" />
+      {/* Held (mode null) until health answers, and when it cannot be reached, so no label is claimed that the server has not confirmed. */}
+      <ModeModal mode={!health || health.unreachable ? null : live ? "real" : "mock"} lines={{ mock: hosted ? MODE_LINES.hosted : MODE_LINES.mock, real: MODE_LINES.real }} suppress={!health} storageKey="mcpd-mode" />
     </>
   );
 }

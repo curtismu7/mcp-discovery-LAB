@@ -59,6 +59,7 @@ describe("App", () => {
     expect(modal).toHaveTextContent("LIVE MODE");
     expect(modal).toHaveTextContent("reading this machine");
     expect(modal).toHaveTextContent("Not a demo");
+    expect(modal).toHaveTextContent("never calls a tool and never contacts a remote URL");
     expect(screen.getByTestId("mode-badge")).toHaveTextContent("LIVE");
     expect(screen.queryByTestId("live-banner")).toBeNull();
   });
@@ -96,8 +97,9 @@ describe("App", () => {
     render(<App />);
     expect(await screen.findByText(/Cannot reach the discovery API/)).toBeInTheDocument();
     expect(screen.getByTestId("unreachable-sim-note")).toHaveTextContent(/hosted build.*simulation/);
-    // The warning banner stays (it is not the simulation paragraph); the modal reads MOCK, the cautious label.
-    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+    // The warning banner stays (it is not the simulation paragraph). The mode is not known, so the modal claims neither MOCK nor REAL.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
   it("scan fills the inventory and announces the result in a live region", async () => {
