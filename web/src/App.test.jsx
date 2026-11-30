@@ -56,9 +56,9 @@ describe("App", () => {
     const modal = await screen.findByTestId("mode-modal");
     expect(modal).toHaveAttribute("data-mode", "real");
     expect(modal).toHaveTextContent("REAL");
-    expect(modal).toHaveTextContent("LIVE MODE");
-    expect(modal).toHaveTextContent("reading this machine");
-    expect(modal).toHaveTextContent("Not a demo");
+    expect(modal).toHaveTextContent("Live mode");
+    expect(modal).toHaveTextContent("reads this machine");
+    expect(modal).toHaveTextContent("secrets redacted");
     expect(modal).toHaveTextContent("never calls a tool and never contacts a remote URL");
     expect(screen.getByTestId("mode-badge")).toHaveTextContent("LIVE");
     expect(screen.queryByTestId("live-banner")).toBeNull();

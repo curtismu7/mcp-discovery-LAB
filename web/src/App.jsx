@@ -5,6 +5,8 @@ import VerifyMark from "./components/VerifyMark.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
+import HelpDialog from "./help-dialog/HelpDialog.jsx";
+import { HELP_SECTIONS } from "./helpContent";
 import talkMd from "../../docs/talk-track.md?raw";
 import { getHealth, getInfo, getInventory, postReset, postScan, setMode } from "./lib/api.js";
 import Inventory, { SummaryChips } from "./components/Inventory.jsx";
@@ -19,8 +21,8 @@ const LAB_VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL("..
 // The Real-or-mock modal's lines (shared/mode-modal). Real is the owner-run live mode that reads this machine; the hosted build is always mock and has its own line.
 const MODE_LINES = {
   mock: "Demo mode: offline fixtures and five in-process stub servers on loopback. Nothing on this machine is read.",
-  hosted: "HOSTED SIMULATION. Every server, tool and finding here is synthetic and the real host is never read. Your workspace is private to this browser tab and held in memory only; it is dropped after a while.",
-  real: "LIVE MODE. This server is reading this machine: processes, listening ports, Docker and the client configs you listed. It sends read-only metadata requests to MCP servers it finds on loopback, never calls a tool and never contacts a remote URL; secrets are redacted. Not a demo.",
+  hosted: "HOSTED SIMULATION: every server, tool and finding is synthetic and the real host is never read. Your workspace is private to this browser tab and held in memory only.",
+  real: "Live mode: this server reads this machine's processes, ports, Docker and the client configs you listed, read-only with secrets redacted. It sends metadata requests to loopback MCP servers, never calls a tool and never contacts a remote URL.",
 };
 
 const safe = (fn, fallback) => { try { return fn(); } catch { return fallback; } };
@@ -30,6 +32,7 @@ const initialTheme = () => safe(() => localStorage.getItem("mcpd-theme"), null)
 export default function App() {
   const [theme, setTheme] = useState(initialTheme);
   const [talkOpen, setTalkOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const talkSteps = (() => {
     const steps = []; let n = 0;
     for (const line of talkMd.split("\n")) {
@@ -126,7 +129,7 @@ export default function App() {
           theme={{ value: theme, onChange: setTheme }}
           talkTrack={{ active: talkOpen, onToggle: () => setTalkOpen((v) => !v) }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
-          help={{ href: "https://github.com/curtismu7/mcp-discovery-LAB#readme" }}
+          help={{ onClick: () => setHelpOpen(true), title: "What this lab is, and what is simulated" }}
           version={LAB_VERSION}
           onReset={reset}
         >
@@ -152,6 +155,7 @@ export default function App() {
         ) : <Pipeline records={snap.records} diff={snap.diff} theme={theme} />}
       </main>
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
+      <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/mcp-discovery-LAB#readme" />
       {/* Held (mode null) until health answers, and when it cannot be reached, so no label is claimed that the server has not confirmed. */}
       <ModeModal mode={!health || health.unreachable ? null : live ? "real" : "mock"} lines={{ mock: hosted ? MODE_LINES.hosted : MODE_LINES.mock, real: MODE_LINES.real }} suppress={!health} storageKey="mcpd-mode" />
     </>
