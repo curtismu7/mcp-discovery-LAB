@@ -22,7 +22,7 @@ export const HELP_SECTIONS = [
   },
   {
     heading: "Mode honesty",
-    body: "The mode badge in the header says DEMO MODE, HOSTED SIMULATION or LIVE, and a banner states exactly which. LIVE means the server is reading this machine, read-only. HOSTED SIMULATION means every server, tool and finding is synthetic, your workspace is private to this browser tab and held in memory only. If the API is unreachable the page says so, and notes that in the hosted build everything shown is still a simulation."
+    body: "The mode badge in the header says DEMO MODE, HOSTED SIMULATION or LIVE, and the page opens on a MOCK or REAL modal that states which. LIVE means the server is reading this machine, read-only. HOSTED SIMULATION means every server, tool and finding is synthetic, your workspace is private to this browser tab and held in memory only. If the API is unreachable the page says so, and notes that in the hosted build everything shown is still a simulation."
   },
   {
     heading: "What this lab is not",
