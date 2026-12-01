@@ -51,10 +51,10 @@ describe("Mock/Real toggle (rule 19)", () => {
     });
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
-    await waitFor(() => expect(screen.getByTestId("mode-select")).toHaveValue("real"));
+    await waitFor(() => expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-pressed", "true"));
     fireEvent.click(screen.getByTestId("mode-modal-ok"));
-    fireEvent.change(screen.getByTestId("mode-select"), { target: { value: "mock" } });
-    await waitFor(() => expect(screen.getByTestId("mode-select")).toHaveValue("mock"));
+    fireEvent.click(screen.getByTestId("mode-mock"));
+    await waitFor(() => expect(screen.getByTestId("mode-mock")).toHaveAttribute("aria-pressed", "true"));
     // REAL was dismissed and MOCK was not, so switching to Mock shows the MOCK modal.
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock"));
     expect(screen.queryByTestId("live-banner")).toBeNull();
