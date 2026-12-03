@@ -17,6 +17,14 @@ import { chromium } from 'playwright';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const shots = process.env.E2E_SHOTS || path.join(root, '.data', 'e2e-screenshots');
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+// Theme moved from a <select> into the header: View menu, or the Menu sheet on a phone. Open, pick, close.
+async function setTheme(page, value) {
+  const wide = await page.getByTestId('view-menu').isVisible();
+  const opener = page.getByTestId(wide ? 'view-menu' : 'menu-button');
+  await opener.click();
+  await page.getByTestId(`${wide ? 'view' : 'sheet'}-theme-${value}`).click();
+  await opener.click();
+}
 let failures = 0;
 const check = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); if (!ok) failures += 1; };
 
@@ -102,7 +110,7 @@ try {
   check(hashes.length === 2 && hashes[0] !== hashes[1] && /^[0-9a-f]{12}$/.test(hashes[0]), `hashes differ: ${hashes.join(' -> ')}`);
   check((await page.getByTestId('scan-status').innerText()).includes('Possible rug-pull'), 'rug-pull announced in the live region');
   await shot('2-rugpull-light');
-  await page.getByTestId('theme-select').selectOption('dark');
+  await setTheme(page, 'dark');
   check((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'theme toggles to dark');
   await shot('3-rugpull-dark');
 
@@ -132,7 +140,7 @@ try {
   await shot('4-pipeline-dark');
   await page.getByRole('button', { name: 'Reset diagram' }).click();
   check((await page.getByTestId('caption').innerText()).includes('Press Simulate') && (await page.locator('.fbox.on').count()) === 0, 'diagram Reset clears the highlight');
-  await page.getByTestId('theme-select').selectOption('light');
+  await setTheme(page, 'light');
   await shot('5-pipeline-light');
 
   // Reset
